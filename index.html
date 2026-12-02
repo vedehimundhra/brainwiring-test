@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brainwiring Test</title>
+<meta name="description" content="Thirty questions that indicate how masculine or feminine your thinking patterns are.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --ground:#16141C; --surface:#1F1C28; --surface-2:#282434;
+  --line:#332E42; --bone:#F2EDE3; --muted:#958EA6; --faint:#6A647A;
+  --pole-m:#E0913A;      /* masculine end of the scale */
+  --pole-f:#4FA8A0;      /* feminine end of the scale */
+  --overlap:#9A8FBF;     /* the band between them */
+  --focus:#E0913A;
+  --shadow:0 1px 0 rgba(255,255,255,.04), 0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark light;
+}
+:root[data-theme="light"]{
+  --ground:#F4F0E6; --surface:#FFFDF8; --surface-2:#EFE9DB;
+  --line:#DED6C4; --bone:#1C1924; --muted:#625B70; --faint:#8C8498;
+  --pole-m:#B36B16; --pole-f:#2B7C74; --overlap:#6D5FA0;
+  --shadow:0 1px 0 rgba(255,255,255,.6), 0 10px 28px rgba(60,50,30,.10);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --ground:#F4F0E6; --surface:#FFFDF8; --surface-2:#EFE9DB;
+    --line:#DED6C4; --bone:#1C1924; --muted:#625B70; --faint:#8C8498;
+    --pole-m:#B36B16; --pole-f:#2B7C74; --overlap:#6D5FA0;
+    --shadow:0 1px 0 rgba(255,255,255,.6), 0 10px 28px rgba(60,50,30,.10);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--ground); color:var(--bone);
+  font:400 16px/1.55 Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+}
+img{max-width:100%} [hidden]{display:none!important}
+.wrap{max-width:660px; margin:0 auto; padding:0 20px}
+.serif{font-family:"Instrument Serif", Georgia, "Times New Roman", serif; font-weight:400}
+
+/* ---------------------------------------------------------- progress */
+.rail{position:sticky; top:env(safe-area-inset-top,0); z-index:20; background:var(--ground)}
+.rail-track{height:3px; background:var(--line)}
+.rail-fill{height:3px; width:0; background:var(--pole-m); transition:width .35s cubic-bezier(.4,0,.2,1)}
+.rail-meta{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 20px; max-width:660px; margin:0 auto;
+  font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint);
+}
+.rail-meta b{color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums}
+
+/* ---------------------------------------------------------- intro */
+.hero{padding:56px 0 40px}
+.eyebrow{
+  font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--pole-m); font-weight:600; margin:0 0 18px;
+}
+h1.title{
+  font-family:"Instrument Serif", Georgia, serif; font-weight:400;
+  font-size:clamp(44px,12vw,76px); line-height:.95; letter-spacing:-.02em;
+  margin:0 0 22px; text-wrap:balance;
+}
+h1.title em{font-style:italic; color:var(--pole-f)}
+.lede{font-size:17px; color:var(--muted); margin:0 0 14px; max-width:52ch}
+.lede strong{color:var(--bone); font-weight:600}
+.source{
+  font-size:13px; color:var(--faint); border-left:2px solid var(--line);
+  padding:4px 0 4px 14px; margin:26px 0 0; max-width:52ch;
+}
+.source cite{font-style:italic}
+
+/* ---------------------------------------------------------- form bits */
+.field{margin:0 0 22px}
+label.lbl{
+  display:block; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; margin:0 0 9px;
+}
+input[type=text]{
+  width:100%; background:var(--surface); color:var(--bone);
+  border:1px solid var(--line); border-radius:10px;
+  padding:14px 16px; font:inherit; font-size:16px;
+}
+input[type=text]::placeholder{color:var(--faint)}
+input[type=text]:focus-visible, .opt:focus-visible, button:focus-visible{
+  outline:2px solid var(--focus); outline-offset:2px;
+}
+.seg{display:flex; flex-wrap:wrap; gap:8px}
+.seg button{
+  flex:1 1 150px; background:var(--surface); color:var(--bone);
+  border:1px solid var(--line); border-radius:10px; padding:13px 14px;
+  font:inherit; font-size:15px; cursor:pointer; text-align:left;
+  transition:border-color .15s, background .15s;
+}
+.seg button:hover{border-color:var(--muted)}
+.seg button[aria-pressed="true"]{
+  border-color:var(--pole-m); background:var(--surface-2);
+  box-shadow:inset 3px 0 0 var(--pole-m);
+}
+.seg small{display:block; color:var(--faint); font-size:12px; margin-top:3px}
+
+.btn{
+  background:var(--pole-m); color:#16141C; border:0; border-radius:10px;
+  padding:15px 28px; font:600 16px/1 Archivo, sans-serif; cursor:pointer;
+  transition:filter .15s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4; cursor:not-allowed; filter:none}
+.btn-ghost{
+  background:none; color:var(--muted); border:1px solid var(--line);
+  border-radius:10px; padding:11px 18px; font:500 14px/1 Archivo, sans-serif; cursor:pointer;
+}
+.btn-ghost:hover{color:var(--bone); border-color:var(--muted)}
+.note{font-size:13px; color:var(--faint); margin:14px 0 0; max-width:52ch}
+
+/* ---------------------------------------------------------- question */
+.qwrap{padding:28px 0 48px; animation:rise .32s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){ .qwrap{animation:none} .rail-fill{transition:none} }
+.qnum{
+  font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--pole-m); font-weight:600; margin:0 0 12px;
+}
+.qtext{
+  font-family:"Instrument Serif", Georgia, serif; font-weight:400;
+  font-size:clamp(26px,6.2vw,36px); line-height:1.18; letter-spacing:-.01em;
+  margin:0 0 26px; text-wrap:balance;
+}
+.opts{display:flex; flex-direction:column; gap:10px}
+.opt{
+  display:flex; gap:14px; align-items:flex-start; width:100%; text-align:left;
+  background:var(--surface); color:var(--bone); border:1px solid var(--line);
+  border-radius:12px; padding:16px 18px; font:inherit; font-size:16px; line-height:1.4;
+  cursor:pointer; transition:border-color .15s, background .15s, transform .08s;
+}
+.opt:hover{border-color:var(--muted); background:var(--surface-2)}
+.opt:active{transform:scale(.995)}
+.opt .key{
+  flex:0 0 auto; width:24px; height:24px; border-radius:6px;
+  background:var(--surface-2); border:1px solid var(--line); color:var(--muted);
+  font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:1px;
+}
+.opt[aria-pressed="true"]{border-color:var(--pole-m); background:var(--surface-2)}
+.opt[aria-pressed="true"] .key{background:var(--pole-m); color:#16141C; border-color:var(--pole-m)}
+.opt.skip{font-size:14px; color:var(--muted); padding:12px 18px}
+.opt.skip .key{font-size:14px}
+.qnav{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:24px}
+
+/* ---------------------------------------------------------- result */
+.res{padding:44px 0 64px}
+.score-big{
+  font-family:"Instrument Serif", Georgia, serif;
+  font-size:clamp(66px,19vw,116px); line-height:.9; letter-spacing:-.03em;
+  margin:0; font-variant-numeric:tabular-nums;
+}
+.verdict{
+  font-family:"Instrument Serif", Georgia, serif; font-style:italic;
+  font-size:clamp(28px,7vw,42px); line-height:1.1; margin:6px 0 20px; text-wrap:balance;
+}
+.scale{margin:34px 0 30px}
+/* The marker sits above the bar and the ticks below it, so the score
+ * label can never land on top of a band boundary. Every tick is placed
+ * at its own value's position on the scale, not spread evenly. */
+.pinrow{position:relative; height:34px}
+.pin{
+  position:absolute; bottom:0; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.pin.at-start{transform:translateX(0)} .pin.at-end{transform:translateX(-100%)}
+.pin span{
+  font-size:12px; font-weight:700; letter-spacing:.03em; color:var(--bone);
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.pin i{display:block; width:3px; height:14px; background:var(--bone); border-radius:2px}
+.pin.at-start i{align-self:flex-start} .pin.at-end i{align-self:flex-end}
+.scale-bar{
+  position:relative; height:12px; border-radius:6px; overflow:hidden;
+  background:var(--line); display:flex;
+}
+.zone{height:100%}
+.zone.m{background:var(--pole-m)} .zone.o{background:var(--overlap)} .zone.f{background:var(--pole-f)}
+.tickrow{position:relative; height:20px; margin-top:7px}
+.tick{
+  position:absolute; top:0; transform:translateX(-50%); white-space:nowrap;
+  font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums;
+}
+.tick.at-start{transform:translateX(0)} .tick.at-end{transform:translateX(-100%)}
+.legend{display:flex; flex-wrap:wrap; gap:14px; margin-top:16px; font-size:12.5px; color:var(--muted)}
+.legend span{display:flex; align-items:center; gap:7px}
+.legend i{width:11px; height:11px; border-radius:3px; display:block}
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:22px 24px; margin:0 0 14px; box-shadow:var(--shadow);
+}
+.card h3{
+  font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; margin:0 0 10px;
+}
+.card p{margin:0 0 10px; color:var(--bone); font-size:15.5px}
+.card p:last-child{margin-bottom:0}
+.kv{display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14.5px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)} .kv b{font-weight:600; font-variant-numeric:tabular-nums}
+
+.caveat{
+  font-size:13px; line-height:1.6; color:var(--faint);
+  border-top:1px solid var(--line); margin-top:34px; padding-top:18px;
+}
+.saved{font-size:13px; color:var(--muted); margin:18px 0 0}
+.saved.err{color:var(--pole-m)}
+footer{padding:30px 0 40px; font-size:12.5px; color:var(--faint); text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ============================================ progress rail -->
+<div class="rail" id="rail" hidden>
+  <div class="rail-track"><div class="rail-fill" id="railFill"></div></div>
+  <div class="rail-meta">
+    <span id="railName"></span>
+    <span>Question <b id="railNum">1</b> of 30</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ============================================ intro -->
+  <section id="screenIntro">
+    <div class="hero">
+      <p class="eyebrow">Thirty questions</p>
+      <h1 class="title">The Brainwiring <em>Test</em></h1>
+      <p class="lede">An indication of how <strong>masculine</strong> or <strong>feminine</strong> your thinking patterns are — how you navigate, remember, decide and argue.</p>
+      <p class="lede">There are no right or wrong answers. Pick the statement most likely to be true for you <em>most of the time</em>. It takes about six minutes.</p>
+      <p class="source">Questions adapted from <cite>Why Men Don’t Listen &amp; Women Can’t Read Maps</cite> by Allan &amp; Barbara Pease. The rating scale is credited there to the geneticist Anne Moir.</p>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="nameIn">Your name</label>
+      <input type="text" id="nameIn" placeholder="First name is fine" autocomplete="given-name">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="genderGroup">Scoring basis</label>
+      <div class="seg" id="genderGroup" role="group" aria-label="Scoring basis">
+        <button type="button" data-g="male" aria-pressed="false">Male<small>A = 10 points</small></button>
+        <button type="button" data-g="female" aria-pressed="false">Female<small>A = 15 points</small></button>
+        <button type="button" data-g="other" aria-pressed="false">Prefer not to say<small>Shows both scores</small></button>
+      </div>
+      <p class="note">The original 1999 scoring table weights answers differently for men and women, so the test needs to know which table to use.</p>
+    </div>
+
+    <p><button class="btn" id="startBtn" disabled>Begin the test</button></p>
+  </section>
+
+  <!-- ============================================ question -->
+  <section id="screenQ" hidden></section>
+
+  <!-- ============================================ result -->
+  <section id="screenRes" hidden></section>
+
+</main>
+
+<footer class="wrap">A reading of thinking style, not of ability or identity.</footer>
+
+<script src="questions.js"></script>
+<script>
+/* ------------------------------------------------------------------ *
+ * Where responses go. Paste the Apps Script web-app URL between the
+ * quotes (see README.md). Left empty, the test still works end to end
+ * and simply does not record anything.
+ * ------------------------------------------------------------------ */
+const ENDPOINT = "";
+
+/* ---------------------------------------------------------- scoring */
+/* Points per answer, from the book's table on p.66. A skipped question,
+ * or one whose answers didn't fit, is worth five points either way. */
+const POINTS = {
+  male:   {a: 10, b: 5, c: -5, skip: 5},
+  female: {a: 15, b: 5, c: -5, skip: 5},
+};
+const MIN_SCORE = 30 * -5;                       // every answer c
+const maxFor = g => 30 * POINTS[g].a;            // every answer a
+
+function scoreWith(answers, basis){
+  const p = POINTS[basis];
+  return answers.reduce((t, a) => t + (a === null ? p.skip : p[a]), 0);
+}
+
+/* The bands as the book sets them out on pp.66-67. */
+function band(score){
+  if (score < 0)   return {key:"high-m", label:"Strongly masculine-wired", tone:"m"};
+  if (score < 150) return {key:"m",      label:"Masculine-wired",          tone:"m"};
+  if (score <= 180)return {key:"overlap",label:"In the overlap",           tone:"o"};
+  if (score <= 300)return {key:"f",      label:"Feminine-wired",           tone:"f"};
+  return {key:"high-f", label:"Strongly feminine-wired", tone:"f"};
+}
+
+const BAND_TEXT = {
+  "high-m":
+    "A score below zero sits at the far masculine end of the scale. The book " +
+    "reads this as a brain that took a strong dose of male hormone early in " +
+    "development, and expects very pronounced spatial and systematising " +
+    "preferences, with feelings rarely steering a decision.",
+  "m":
+    "Below 150 the book reads thinking as mainly masculine-wired: strong " +
+    "logical, analytical and spatial preferences, a leaning towards being " +
+    "organised and disciplined, and comfort projecting costs and planning " +
+    "outcomes from data. The closer to zero, the more pronounced.",
+  "overlap":
+    "Between 150 and 180 is the overlap, where neither pattern dominates. " +
+    "The book treats this as flexibility rather than fence-sitting — a " +
+    "useful range to occupy in a group working through a problem, and a " +
+    "predisposition to get along easily with both men and women.",
+  "f":
+    "Above 180 the book reads thinking as mainly feminine-wired: a leaning " +
+    "towards creative, artistic and musical expression, decisions made on " +
+    "intuition or gut feeling, and a knack for recognising a problem from " +
+    "very little data. The higher the number, the more pronounced.",
+  "high-f":
+    "Above 300 sits at the far feminine end of the scale — intuition and " +
+    "pattern-reading running well ahead of the systematising end, to the " +
+    "point where the book jokes that such a person and a man scoring below " +
+    "zero have little in common but the planet they live on.",
+};
+
+/* ---------------------------------------------------------- state */
+const S = {name:"", gender:"", i:0, answers:Array(30).fill(undefined), started:null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------------------------------------------------------- intro */
+$("nameIn").addEventListener("input", refreshStart);
+$("genderGroup").addEventListener("click", e => {
+  const b = e.target.closest("button[data-g]");
+  if (!b) return;
+  S.gender = b.dataset.g;
+  [...$("genderGroup").children].forEach(x =>
+    x.setAttribute("aria-pressed", String(x === b)));
+  refreshStart();
+});
+function refreshStart(){
+  S.name = $("nameIn").value.trim();
+  $("startBtn").disabled = !(S.name && S.gender);
+}
+$("startBtn").addEventListener("click", () => {
+  S.started = new Date().toISOString();
+  $("screenIntro").hidden = true;
+  $("rail").hidden = false;
+  $("railName").textContent = S.name;
+  render();
+  window.scrollTo(0, 0);
+});
+
+/* ---------------------------------------------------------- questions */
+function render(){
+  const n = S.i, q = QUESTIONS[n], chosen = S.answers[n];
+  $("railFill").style.width = (n / 30 * 100) + "%";
+  $("railNum").textContent = n + 1;
+
+  const opt = (k, text) => `
+    <button class="opt" data-k="${k}" aria-pressed="${chosen === k}">
+      <span class="key">${k.toUpperCase()}</span><span>${esc(text)}</span>
+    </button>`;
+
+  $("screenQ").innerHTML = `
+    <div class="qwrap">
+      <p class="qnum">Question ${n + 1}</p>
+      <h2 class="qtext">${esc(q.q)}</h2>
+      <div class="opts">
+        ${opt("a", q.a)}${opt("b", q.b)}${opt("c", q.c)}
+        <button class="opt skip" data-k="skip" aria-pressed="${chosen === null}">
+          <span class="key">—</span><span>None of these reflects me</span>
+        </button>
+      </div>
+      <div class="qnav">
+        <button class="btn-ghost" id="backBtn" ${n === 0 ? "hidden" : ""}>← Back</button>
+        <span></span>
+      </div>
+    </div>`;
+  $("screenQ").hidden = false;
+
+  $("screenQ").querySelectorAll(".opt").forEach(b =>
+    b.addEventListener("click", () => choose(b.dataset.k)));
+  const back = $("backBtn");
+  if (back) back.addEventListener("click", () => { S.i--; render(); window.scrollTo(0,0); });
+}
+
+function choose(k){
+  S.answers[S.i] = (k === "skip") ? null : k;
+  if (S.i < 29){ S.i++; render(); window.scrollTo(0, 0); }
+  else finish();
+}
+
+/* ---------------------------------------------------------- result */
+function finish(){
+  $("rail").hidden = true;
+  $("screenQ").hidden = true;
+
+  const both = S.gender === "other";
+  const basis = both ? "female" : S.gender;
+  const score = scoreWith(S.answers, basis);
+  const alt   = both ? scoreWith(S.answers, "male") : null;
+  const b = band(score);
+
+  const lo = MIN_SCORE, hi = maxFor(basis), span = hi - lo;
+  const pct = v => Math.max(0, Math.min(100, (v - lo) / span * 100));
+  const pin = pct(score);
+
+  const counts = {a:0, b:0, c:0, skip:0};
+  S.answers.forEach(a => counts[a === null ? "skip" : a]++);
+
+  const altLine = both ? `
+    <div class="kv"><span>Scored on the male table</span><b>${alt}</b></div>
+    <div class="kv"><span>Scored on the female table</span><b>${score}</b></div>` : "";
+
+  $("screenRes").innerHTML = `
+    <div class="res">
+      <p class="eyebrow">${esc(S.name)} — your result</p>
+      <p class="score-big">${score}</p>
+      <p class="verdict">${b.label}</p>
+
+      <div class="scale">
+        <div class="pinrow">
+          <div class="pin ${pin < 6 ? "at-start" : pin > 94 ? "at-end" : ""}" style="left:${pin}%">
+            <span>${score}</span><i></i>
+          </div>
+        </div>
+        <div class="scale-bar">
+          <div class="zone m" style="width:${pct(150)}%"></div>
+          <div class="zone o" style="width:${pct(180) - pct(150)}%"></div>
+          <div class="zone f" style="width:${100 - pct(180)}%"></div>
+        </div>
+        <div class="tickrow">
+          <span class="tick at-start" style="left:0%">${lo}</span>
+          <span class="tick" style="left:${(pct(150) + pct(180)) / 2}%">150–180</span>
+          <span class="tick at-end" style="left:100%">${hi}</span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--pole-m)"></i>Masculine-wired — below 150</span>
+          <span><i style="background:var(--overlap)"></i>Overlap — 150 to 180</span>
+          <span><i style="background:var(--pole-f)"></i>Feminine-wired — above 180</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>What the book makes of it</h3>
+        <p>${BAND_TEXT[b.key]}</p>
+      </div>
+
+      <div class="card">
+        <h3>Your answers</h3>
+        <div class="kv"><span>A answers</span><b>${counts.a}</b></div>
+        <div class="kv"><span>B answers</span><b>${counts.b}</b></div>
+        <div class="kv"><span>C answers</span><b>${counts.c}</b></div>
+        <div class="kv"><span>Didn’t reflect me</span><b>${counts.skip}</b></div>
+        ${altLine}
+      </div>
+
+      <div class="card">
+        <h3>For reference</h3>
+        <p>In the book’s own sample, most men scored between 0 and 180, and most women between 150 and 300. The two ranges overlap by design — plenty of people sit inside both.</p>
+      </div>
+
+      <p class="saved" id="savedNote"></p>
+
+      <p class="caveat">
+        This is a questionnaire from a 1999 popular-psychology paperback, not a
+        clinical or scientific instrument. The idea that brains divide neatly
+        into male and female types is disputed by most current neuroscience,
+        which finds far more variation within each group than between them.
+        Read it as a conversation starter about how you think — nothing more.
+      </p>
+
+      <p style="margin-top:26px"><button class="btn-ghost" id="againBtn">Take it again</button></p>
+    </div>`;
+  $("screenRes").hidden = false;
+  window.scrollTo(0, 0);
+
+  $("againBtn").addEventListener("click", () => location.reload());
+  save({score, alt, basis, band: b.label, counts});
+}
+
+/* ---------------------------------------------------------- saving */
+function save(result){
+  const note = $("savedNote");
+  if (!ENDPOINT){ note.textContent = ""; return; }
+  note.textContent = "Saving your response…";
+
+  const payload = {
+    name: S.name,
+    gender: S.gender,
+    startedAt: S.started,
+    finishedAt: new Date().toISOString(),
+    score: result.score,
+    altScore: result.alt,
+    scoredOn: result.basis,
+    band: result.band,
+    countA: result.counts.a,
+    countB: result.counts.b,
+    countC: result.counts.c,
+    countSkip: result.counts.skip,
+    answers: S.answers.map(a => a === null ? "-" : a),
+  };
+
+  /* No custom Content-Type header: that keeps this a "simple" request, so
+   * the browser skips the CORS preflight Apps Script cannot answer. */
+  fetch(ENDPOINT, {method:"POST", body: JSON.stringify(payload)})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(() => { note.textContent = "Your response has been recorded."; })
+    .catch(() => {
+      note.className = "saved err";
+      note.textContent = "Your result is shown above, but it could not be recorded.";
+    });
+}
+</script>
+</body>
+</html>
