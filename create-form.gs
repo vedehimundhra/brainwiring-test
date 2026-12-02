@@ -198,9 +198,11 @@ function buildForm() {
   var ss = SpreadsheetApp.create('Brainwiring Test — responses');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
 
-  // Score each submission as it arrives.
+  // Score each submission as it arrives. The trigger goes on the
+  // SPREADSHEET, not the form: only the spreadsheet flavour of the event
+  // carries `range`, which is how the score lands on the right row.
   ScriptApp.newTrigger('onFormSubmit')
-    .forForm(form)
+    .forSpreadsheet(ss)
     .onFormSubmit()
     .create();
 
@@ -225,25 +227,19 @@ function buildForm() {
  * Runs automatically on every submission. Do not run it by hand.
  * ------------------------------------------------------------------ */
 function onFormSubmit(e) {
-  if (!e || !e.response) return;
+  if (!e || !e.namedValues || !e.range) return;
 
-  var items = e.response.getItemResponses();
-  var name = '', basis = '', letters = [];
+  // A spreadsheet form-submit event gives namedValues keyed by question
+  // title, each a one-element array.
+  var v = function (title) {
+    var hit = e.namedValues[title];
+    return (hit && hit.length) ? String(hit[0]) : '';
+  };
 
-  for (var i = 0; i < items.length; i++) {
-    var title = items[i].getItem().getTitle();
-    var answer = items[i].getResponse();
-
-    if (title === 'Your name') { name = answer; continue; }
-    if (title === 'Scoring basis') { basis = answer; continue; }
-
-    var m = title.match(/^(\d+)\./);
-    if (!m) continue;
-    letters[Number(m[1]) - 1] = letterFor_(Number(m[1]) - 1, answer);
-  }
-
-  for (var j = 0; j < QUESTIONS.length; j++) {
-    if (!letters[j]) letters[j] = 'skip';
+  var basis = v('Scoring basis');
+  var letters = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    letters[i] = letterFor_(i, v((i + 1) + '. ' + QUESTIONS[i].q));
   }
 
   var female = total_(letters, 'female');
@@ -251,16 +247,19 @@ function onFormSubmit(e) {
   var both = (basis === 'Prefer not to say');
   var score = (basis === 'Male') ? male : female;
 
-  writeScore_(e, {
-    score: score,
-    alt: both ? male : '',
-    basis: both ? 'female (both shown)' : basis.toLowerCase(),
-    band: band_(score),
-    a: count_(letters, 'a'),
-    b: count_(letters, 'b'),
-    c: count_(letters, 'c'),
-    skip: count_(letters, 'skip')
-  });
+  var headers = ['Score', 'Alt score', 'Scored on', 'Band',
+                 'A', 'B', 'C', 'Skipped'];
+  var sheet = e.range.getSheet();
+  var col = findOrAddHeaders_(sheet, headers);
+
+  sheet.getRange(e.range.getRow(), col, 1, headers.length).setValues([[
+    score,
+    both ? male : '',
+    both ? 'female (both shown)' : basis.toLowerCase(),
+    band_(score),
+    count_(letters, 'a'), count_(letters, 'b'),
+    count_(letters, 'c'), count_(letters, 'skip')
+  ]]);
 }
 
 /** Which of a/b/c the chosen text was, by matching this question's options. */
@@ -292,21 +291,6 @@ function band_(score) {
   if (score <= 180) return 'In the overlap';
   if (score <= 300) return 'Feminine-wired';
   return 'Strongly feminine-wired';
-}
-
-/** Append the scored columns to the right of this submission's row. */
-function writeScore_(e, r) {
-  var sheet = e.range ? e.range.getSheet()
-                      : SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var row = e.range ? e.range.getRow() : sheet.getLastRow();
-
-  var headers = ['Score', 'Alt score', 'Scored on', 'Band',
-                 'A', 'B', 'C', 'Skipped'];
-  var first = findOrAddHeaders_(sheet, headers);
-
-  sheet.getRange(row, first, 1, headers.length).setValues([[
-    r.score, r.alt, r.basis, r.band, r.a, r.b, r.c, r.skip
-  ]]);
 }
 
 /** Column index of our header block, adding it once if it isn't there. */
