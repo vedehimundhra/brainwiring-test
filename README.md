@@ -8,30 +8,46 @@ Questions adapted from *Why Men Don't Listen & Women Can't Read Maps* by Allan
 & Barbara Pease (pp. 59–67). The rating scale is credited there to the
 geneticist Anne Moir.
 
+There are two ways to run it. They share the same 30 questions and produce
+identical scores, so you can use either or both.
+
+| | **A — the web test** | **B — the Google Form** |
+|---|---|---|
+| Taker sees their score | **Yes**, with the reading | No |
+| Looks like | A designed page you control | A standard Google Form |
+| Setup | ~10 min, a few steps | Paste one script, press Run |
+| Responses land in | A Google Sheet | A Google Sheet |
+| Scoring | In the page, then saved | By a trigger, as each reply arrives |
+
+Option B exists because Google Forms **cannot do this scoring itself** — its
+quiz feature gives fixed points per answer, but answer A is worth 10 for men
+and 15 for women, and answer C is worth minus five, which Forms refuses. So
+the form collects raw answers and a script does the arithmetic.
+
 ```
-  Anyone with the link
-          │
-          ▼
-  index.html  (GitHub Pages — public)
-          │   posts the answers
-          ▼
-  Apps Script web app  (free, runs under your Google account)
-          │
-          ▼
-  Google Sheet  ◄── private to you
+  A:  anyone ──► index.html (GitHub Pages) ──► Apps Script ──► Sheet
+                      │
+                      └── shows them their result
+
+  B:  anyone ──► Google Form ──────────────────► Sheet
+                                                   │
+                                                   └── trigger scores each row
 ```
 
 ## What's in here
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole test — intake, questions, scoring, result screen |
-| `questions.js` | The 30 questions and their options |
-| `apps-script.gs` | The code you paste into Google Apps Script |
+| `index.html` | The web test — intake, questions, scoring, result screen |
+| `questions.js` | The 30 questions. **The single source of truth.** |
+| `apps-script.gs` | Backend for option A |
+| `create-form.gs` | Builds the whole Google Form for option B |
 
 ---
 
-## Setup — about ten minutes, once
+# Option A — the web test
+
+About ten minutes, once.
 
 You need a Google account. Everything below is free.
 
@@ -110,23 +126,62 @@ backend is working.
 
 ### Step 7 — Put it online
 
-1. Open **GitHub Desktop**. It should show the changed files.
+GitHub Pages is already switched on for this repository, so you only need to
+push your change.
+
+1. Open **GitHub Desktop**. It will show `index.html` as changed.
 2. Type a short summary in the box at the bottom left, e.g. `Add endpoint`.
 3. Click **Commit to main**, then **Push origin**.
-4. On github.com, open this repository → **Settings** → **Pages**.
-5. Under "Build and deployment", set **Source** to `Deploy from a branch`,
-   branch `main`, folder `/ (root)`. Click **Save**.
-6. Wait a minute or two, then refresh. GitHub shows your live link, which will
-   look like `https://vedehimundhra.github.io/brainwiring-test/`.
+4. Wait a minute for GitHub to rebuild.
 
-That link is what you share. Done.
+The live test is at **https://vedehimundhra.github.io/brainwiring-test/** —
+that link is what you share. Done.
+
+---
+
+# Option B — the Google Form
+
+One script, run once. It builds the form, creates the response spreadsheet,
+and sets up the scoring — you do not have to add 30 questions by hand.
+
+### Step 1 — Make a script project
+
+1. Go to **[script.new](https://script.new)**. An empty Apps Script editor opens.
+2. Delete whatever starter code is in it, so the editor is empty.
+3. Open `create-form.gs` from this folder, copy all of it, and paste it in.
+4. Click the **save icon** (💾). Give the project a name if it asks.
+
+### Step 2 — Run it
+
+1. In the toolbar, make sure the function dropdown says **buildForm**
+   (not `onFormSubmit` — that one runs by itself).
+2. Click **Run**.
+3. Google will ask for permissions the first time. Click **Review permissions**,
+   pick your account, then **Advanced** → **Go to [project name] (unsafe)** →
+   **Allow**. This is normal for a script you wrote yourself.
+
+### Step 3 — Take the links
+
+When it finishes, open **Execution log** at the bottom of the editor. It
+prints three links:
+
+- **Share this link** — the live form. This is what you send people.
+- **Responses** — the spreadsheet, private to you.
+- **Edit the form** — to change the wording or add a question.
+
+That's it. Every reply arrives in the spreadsheet already scored.
+
+> **Only run `buildForm` once.** Running it again builds a second, separate
+> form and a second spreadsheet. If you do it by accident, just delete the
+> extras from your Drive.
 
 ---
 
 ## Reading the responses
 
-Open your spreadsheet. A **Responses** tab appears as soon as the first person
-finishes. One row per person:
+Open your spreadsheet. One row per person, whichever option they used.
+Option A writes to a **Responses** tab; option B writes to the tab the form
+creates, with the scored columns added to the right of the answers.
 
 | Column | Holds |
 |---|---|
@@ -208,6 +263,11 @@ The page reached the end but the save failed. Check, in order:
 Make sure you added the script through **Extensions → Apps Script from inside
 the spreadsheet**, not as a standalone Apps Script project. A standalone
 project has no spreadsheet attached to write to.
+
+**The form has no scores in it.**
+The trigger only exists if `buildForm` created it. Check **Triggers** (the
+clock icon in the Apps Script sidebar) — there should be one for
+`onFormSubmit`. Rows submitted before the trigger existed stay unscored.
 
 **You changed the script and nothing happened.**
 Apps Script serves the last *deployed* version, not the last saved one. After
